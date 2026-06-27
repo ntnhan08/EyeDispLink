@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Internal app files -->
+    <files-path name="internal_files" path="." />
+
+    <!-- External storage (Android 9 and below) -->
+    <external-path name="external_storage" path="." />
+
+    <!-- App-specific external files -->
+    <external-files-path name="external_files" path="." />
+
+    <!-- Downloads -->
+    <external-path name="downloads" path="Download/" />
+
+    <!-- Cache -->
+    <cache-path name="cache" path="." />
+</paths>

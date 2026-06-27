@@ -1,0 +1,35 @@
+<resources>
+    <string name="app_name">EyeDispLink</string>
+    <string name="accessibility_service_label">EyeDispLink Remote Control</string>
+    <string name="accessibility_service_description">Allows EyeDispLink to inject touch, swipe, and key events for remote control from Windows. Only active when a paired Windows device is connected.</string>
+
+    <!-- Notifications -->
+    <string name="notif_screen_capture_title">EyeDispLink — Screen Sharing</string>
+    <string name="notif_screen_capture_text">Your screen is being shared with Windows</string>
+    <string name="notif_connection_title">EyeDispLink</string>
+    <string name="notif_stop">Stop</string>
+    <string name="notif_disconnect">Disconnect</string>
+
+    <!-- Pairing -->
+    <string name="pairing_title">Pair with Windows</string>
+    <string name="pairing_enter_ip">Enter Windows IP Address</string>
+    <string name="pairing_pin_label">PIN (shown on screen, enter on Windows)</string>
+    <string name="pairing_success">Paired successfully</string>
+    <string name="pairing_failed">Pairing failed</string>
+
+    <!-- Streaming -->
+    <string name="streaming_start">Start Streaming</string>
+    <string name="streaming_stop">Stop Streaming</string>
+    <string name="streaming_active">Screen is being streamed</string>
+
+    <!-- File Transfer -->
+    <string name="filetransfer_send">Send File</string>
+    <string name="filetransfer_receiving">Receiving file…</string>
+    <string name="filetransfer_complete">Transfer complete</string>
+    <string name="filetransfer_failed">Transfer failed</string>
+
+    <!-- Errors -->
+    <string name="error_no_device">No paired device connected</string>
+    <string name="error_network">Network error</string>
+    <string name="error_permission_denied">Permission denied</string>
+</resources>

@@ -1,0 +1,128 @@
+<Page x:Class="EyeLink.Desktop.Views.Pages.FilesPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:hc="https://handyorg.github.io/handycontrol"
+      Title="File Transfer"
+      Background="{DynamicResource RegionBrush}">
+
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Send controls -->
+        <hc:Card Grid.Row="0" Margin="0,0,0,12">
+            <StackPanel Margin="16" Spacing="12">
+                <TextBlock Text="Send Files" Style="{StaticResource TextBlockTitle}" />
+                <hc:UniformSpacingPanel Spacing="8" Orientation="Horizontal">
+                    <Button Content="📤  Select &amp; Send"
+                            Command="{Binding SendFileCommand}"
+                            Style="{StaticResource ButtonPrimary}"
+                            Width="160" />
+                    <Button Content="🗑  Clear Done"
+                            Command="{Binding ClearCompletedCommand}"
+                            Width="120" />
+                </hc:UniformSpacingPanel>
+
+                <!-- Drag-drop zone -->
+                <Border Height="80"
+                        BorderThickness="2"
+                        BorderBrush="{DynamicResource BorderBrush}"
+                        CornerRadius="6"
+                        Background="{DynamicResource SecondaryRegionBrush}"
+                        AllowDrop="True"
+                        Drop="DropZone_Drop"
+                        DragOver="DropZone_DragOver"
+                        DragEnter="DropZone_DragEnter"
+                        DragLeave="DropZone_DragLeave"
+                        x:Name="DropZone">
+                    <TextBlock Text="Drop files here to send"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center"
+                               Opacity="0.5" />
+                </Border>
+            </StackPanel>
+        </hc:Card>
+
+        <!-- Save dir -->
+        <hc:Card Grid.Row="1" Margin="0,0,0,12">
+            <Grid Margin="16">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0">
+                    <TextBlock Text="Save received files to:" Opacity="0.6" FontSize="12" />
+                    <TextBlock Text="{Binding SaveDirectory}"
+                               FontSize="13"
+                               TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+                <Button Grid.Column="1"
+                        Content="Change…"
+                        Command="{Binding ChangeSaveDirectoryCommand}"
+                        VerticalAlignment="Center"
+                        Margin="12,0,0,0" />
+            </Grid>
+        </hc:Card>
+
+        <!-- Transfer list -->
+        <ListView Grid.Row="2"
+                  ItemsSource="{Binding Transfers}"
+                  BorderThickness="0"
+                  Background="Transparent">
+            <ListView.ItemTemplate>
+                <DataTemplate>
+                    <hc:Card Margin="0,4">
+                        <Grid Margin="16,12">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="6" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <DockPanel Grid.Row="0">
+                                <TextBlock Text="{Binding DirectionIcon}"
+                                           FontSize="16"
+                                           Margin="0,0,8,0"
+                                           VerticalAlignment="Center" />
+                                <TextBlock Text="{Binding FileName}"
+                                           FontWeight="SemiBold"
+                                           TextTrimming="CharacterEllipsis"
+                                           VerticalAlignment="Center" />
+                                <TextBlock DockPanel.Dock="Right"
+                                           Text="{Binding StateDisplay}"
+                                           FontSize="12"
+                                           Opacity="0.7"
+                                           VerticalAlignment="Center" />
+                            </DockPanel>
+                            <ProgressBar Grid.Row="1"
+                                         Value="{Binding Progress}"
+                                         Maximum="1"
+                                         Height="4" />
+                            <DockPanel Grid.Row="2">
+                                <TextBlock Text="{Binding ProgressText}"
+                                           FontSize="11"
+                                           Opacity="0.6" />
+                                <TextBlock DockPanel.Dock="Right"
+                                           Text="{Binding Error}"
+                                           FontSize="11"
+                                           Foreground="{DynamicResource DangerBrush}"
+                                           Visibility="{Binding Error,
+                                               Converter={StaticResource NullToVisConverter}}" />
+                            </DockPanel>
+                        </Grid>
+                    </hc:Card>
+                </DataTemplate>
+            </ListView.ItemTemplate>
+        </ListView>
+
+        <!-- Status bar -->
+        <TextBlock Grid.Row="3"
+                   Text="{Binding StatusMessage}"
+                   FontSize="12"
+                   Opacity="0.7"
+                   Margin="0,8,0,0" />
+    </Grid>
+</Page>

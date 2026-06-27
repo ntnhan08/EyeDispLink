@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<data-extraction-rules>
+    <cloud-backup>
+        <!-- Exclude sensitive data from cloud backup -->
+        <exclude domain="database" path="eyelink.db" />
+        <exclude domain="sharedpref" path="eyelink_settings.preferences_pb" />
+        <exclude domain="file" path="." />
+    </cloud-backup>
+    <device-transfer>
+        <!-- Allow database transfer to new device (paired devices) -->
+        <include domain="database" path="eyelink.db" />
+    </device-transfer>
+</data-extraction-rules>

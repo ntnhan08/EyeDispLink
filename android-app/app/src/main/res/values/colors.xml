@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Material3 baseline palette — EyeDispLink (Blue theme) -->
+    <color name="md_theme_primary">#1976D2</color>
+    <color name="md_theme_on_primary">#FFFFFF</color>
+    <color name="md_theme_primary_container">#BBDEFB</color>
+    <color name="md_theme_on_primary_container">#0D47A1</color>
+    <color name="md_theme_secondary">#546E7A</color>
+    <color name="md_theme_on_secondary">#FFFFFF</color>
+    <color name="md_theme_tertiary">#00ACC1</color>
+    <color name="md_theme_error">#B00020</color>
+    <color name="md_theme_background">#FAFAFA</color>
+    <color name="md_theme_surface">#FFFFFF</color>
+
+    <!-- Dark variants -->
+    <color name="md_theme_dark_primary">#90CAF9</color>
+    <color name="md_theme_dark_on_primary">#0D1B2E</color>
+    <color name="md_theme_dark_background">#121212</color>
+    <color name="md_theme_dark_surface">#1E1E1E</color>
+</resources>

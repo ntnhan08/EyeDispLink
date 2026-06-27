@@ -1,0 +1,329 @@
+syntax = "proto3";
+
+package eyelink.v1;
+
+option java_package = "com.eyelink.grpc.proto";
+option java_outer_classname = "EyeLinkProto";
+option java_multiple_files = true;
+option csharp_namespace = "EyeLink.Desktop.Grpc.Proto";
+
+// ============================================================
+// COMMON
+// ============================================================
+
+message Empty {}
+
+message DeviceInfo {
+  string device_id    = 1;
+  string device_name  = 2;
+  string os_version   = 3;
+  string app_version  = 4;
+  int32  screen_width  = 5;
+  int32  screen_height = 6;
+  int32  screen_dpi    = 7;
+  int64  storage_free  = 8;  // bytes
+  int64  storage_total = 9;  // bytes
+}
+
+// ============================================================
+// PAIRING SERVICE
+// ============================================================
+
+message PairRequest {
+  string requester_device_id   = 1;
+  string requester_device_name = 2;
+  bytes  ecdh_public_key       = 3;  // P-256, 65 bytes uncompressed
+  int64  timestamp             = 4;  // Unix millis
+}
+
+message PairResponse {
+  bytes  ecdh_public_key = 1;  // Server P-256 public key
+  string session_nonce   = 2;  // For PIN derivation
+  int64  pin_expires_at  = 3;  // Unix millis
+  PairStatus status      = 4;
+}
+
+enum PairStatus {
+  PAIR_STATUS_UNSPECIFIED  = 0;
+  PAIR_STATUS_PENDING_PIN  = 1;
+  PAIR_STATUS_ALREADY_PAIRED = 2;
+  PAIR_STATUS_REJECTED     = 3;
+}
+
+message PinConfirmRequest {
+  string requester_device_id = 1;
+  string session_nonce       = 2;
+  string pin_hash            = 3;  // PBKDF2-SHA256(pin, nonce, 100000)
+  int64  timestamp           = 4;
+}
+
+message SessionToken {
+  string token      = 1;  // HMAC-SHA256(shared_secret, device_id+timestamp)
+  int64  expires_at = 2;  // Unix millis (7 days)
+  bool   success    = 3;
+  string error      = 4;
+}
+
+message RevokePairRequest {
+  string requester_device_id = 1;
+  string target_device_id    = 2;
+  string session_token       = 3;
+}
+
+// ============================================================
+// STREAMING / SIGNALING SERVICE
+// ============================================================
+
+message SDPMessage {
+  string device_id    = 1;
+  string session_token = 2;
+  string sdp_type     = 3;  // "offer" | "answer"
+  string sdp          = 4;
+}
+
+message ICECandidate {
+  string device_id      = 1;
+  string session_token  = 2;
+  string candidate      = 3;
+  string sdp_mid        = 4;
+  int32  sdp_mline_index = 5;
+}
+
+message StreamConfig {
+  int32  target_width   = 1;
+  int32  target_height  = 2;
+  int32  target_fps     = 3;
+  int32  target_bitrate = 4;  // kbps
+  VideoCodec codec      = 5;
+}
+
+enum VideoCodec {
+  VIDEO_CODEC_UNSPECIFIED = 0;
+  VIDEO_CODEC_H264        = 1;
+  VIDEO_CODEC_H265        = 2;
+  VIDEO_CODEC_VP8         = 3;
+  VIDEO_CODEC_VP9         = 4;
+  VIDEO_CODEC_AV1         = 5;
+}
+
+message StreamStatus {
+  bool   is_streaming   = 1;
+  int32  actual_width   = 2;
+  int32  actual_height  = 3;
+  int32  actual_fps     = 4;
+  int32  actual_bitrate = 5;
+  int64  frame_count    = 6;
+  float  packet_loss    = 7;  // 0.0 - 1.0
+}
+
+// ============================================================
+// REMOTE CONTROL SERVICE
+// ============================================================
+
+message ControlEvent {
+  string device_id     = 1;
+  string session_token = 2;
+  int64  timestamp     = 3;  // Unix millis for ordering
+  oneof event {
+    TouchEvent  touch  = 10;
+    KeyEvent    key    = 11;
+    ScrollEvent scroll = 12;
+    GestureEvent gesture = 13;
+    SystemEvent system = 14;
+  }
+}
+
+message TouchEvent {
+  TouchAction action = 1;
+  float x            = 2;  // 0.0–1.0 normalized
+  float y            = 3;  // 0.0–1.0 normalized
+  int32 pointer_id   = 4;  // for multi-touch
+  float pressure     = 5;  // 0.0–1.0
+}
+
+enum TouchAction {
+  TOUCH_ACTION_UNSPECIFIED = 0;
+  TOUCH_ACTION_DOWN        = 1;
+  TOUCH_ACTION_UP          = 2;
+  TOUCH_ACTION_MOVE        = 3;
+}
+
+message KeyEvent {
+  KeyAction action  = 1;
+  int32 key_code    = 2;  // Android KeyEvent keyCode
+  int32 meta_state  = 3;  // SHIFT, CTRL, ALT bitmask
+  string text       = 4;  // for text input events
+}
+
+enum KeyAction {
+  KEY_ACTION_UNSPECIFIED = 0;
+  KEY_ACTION_DOWN        = 1;
+  KEY_ACTION_UP          = 2;
+  KEY_ACTION_MULTIPLE    = 3;  // text input
+}
+
+message ScrollEvent {
+  float x       = 1;  // 0.0–1.0 normalized scroll position
+  float y       = 2;
+  float delta_x = 3;  // scroll delta (-1.0 to 1.0)
+  float delta_y = 4;
+}
+
+message GestureEvent {
+  GestureType type = 1;
+  float cx         = 2;  // center x (pinch)
+  float cy         = 3;  // center y (pinch)
+  float scale      = 4;  // pinch scale factor
+  float rotation   = 5;  // rotation degrees
+}
+
+enum GestureType {
+  GESTURE_TYPE_UNSPECIFIED = 0;
+  GESTURE_TYPE_PINCH       = 1;
+  GESTURE_TYPE_ROTATE      = 2;
+  GESTURE_TYPE_LONG_PRESS  = 3;
+}
+
+message SystemEvent {
+  SystemAction action = 1;
+}
+
+enum SystemAction {
+  SYSTEM_ACTION_UNSPECIFIED = 0;
+  SYSTEM_ACTION_BACK        = 1;
+  SYSTEM_ACTION_HOME        = 2;
+  SYSTEM_ACTION_RECENTS     = 3;
+  SYSTEM_ACTION_NOTIFICATIONS = 4;
+  SYSTEM_ACTION_QUICK_SETTINGS = 5;
+  SYSTEM_ACTION_POWER       = 6;
+  SYSTEM_ACTION_VOLUME_UP   = 7;
+  SYSTEM_ACTION_VOLUME_DOWN = 8;
+}
+
+message ControlAck {
+  int64  timestamp = 1;
+  bool   success   = 2;
+  string error     = 3;
+}
+
+// ============================================================
+// FILE TRANSFER SERVICE
+// ============================================================
+
+message FileChunk {
+  string file_id      = 1;  // UUID
+  string file_name    = 2;  // only in first chunk
+  int64  file_size    = 3;  // total bytes, only in first chunk
+  int32  chunk_index  = 4;
+  int32  total_chunks = 5;
+  bytes  data         = 6;  // AES-256-GCM encrypted
+  bytes  chunk_sha256 = 7;  // SHA-256 of plaintext chunk
+  bytes  chunk_iv     = 8;  // AES GCM IV (12 bytes)
+  bool   is_last      = 9;
+  string session_token = 10;
+}
+
+message FileTransferResult {
+  string file_id        = 1;
+  bool   success        = 2;
+  string error          = 3;
+  int64  bytes_received = 4;
+  string saved_path     = 5;
+}
+
+message FileRequest {
+  string file_id       = 1;
+  string file_path     = 2;  // absolute path on sender
+  string session_token = 3;
+}
+
+message TransferStatusRequest {
+  string file_id       = 1;
+  string session_token = 2;
+}
+
+message TransferStatusResponse {
+  string file_id          = 1;
+  TransferState state     = 2;
+  repeated int32 chunks_received = 3;  // indices already received
+  int64  bytes_received   = 4;
+  int64  total_bytes      = 5;
+}
+
+enum TransferState {
+  TRANSFER_STATE_UNSPECIFIED = 0;
+  TRANSFER_STATE_PENDING     = 1;
+  TRANSFER_STATE_IN_PROGRESS = 2;
+  TRANSFER_STATE_COMPLETED   = 3;
+  TRANSFER_STATE_FAILED      = 4;
+  TRANSFER_STATE_CANCELLED   = 5;
+}
+
+// ============================================================
+// SYSTEM SERVICE
+// ============================================================
+
+message HeartbeatPing {
+  string device_id    = 1;
+  string session_token = 2;
+  int64  timestamp    = 3;
+}
+
+message HeartbeatPong {
+  int64 timestamp     = 1;
+  int64 server_time   = 2;
+}
+
+// ============================================================
+// SERVICE DEFINITIONS
+// ============================================================
+
+service PairingService {
+  // Step 1: Exchange ECDH keys, get nonce + PIN expiry
+  rpc InitiatePairing (PairRequest) returns (PairResponse);
+
+  // Step 2: Confirm PIN, get session token
+  rpc ConfirmPairing (PinConfirmRequest) returns (SessionToken);
+
+  // Get device info after authenticated
+  rpc GetDeviceInfo (Empty) returns (DeviceInfo);
+
+  // Revoke a pairing
+  rpc RevokePairing (RevokePairRequest) returns (Empty);
+}
+
+service StreamingService {
+  // WebRTC signaling: SDP offer/answer (unary each direction)
+  rpc SendSDP (SDPMessage) returns (Empty);
+  rpc ReceiveSDP (Empty) returns (SDPMessage);  // long poll
+
+  // WebRTC signaling: ICE candidates (bidirectional stream)
+  rpc ICEExchange (stream ICECandidate) returns (stream ICECandidate);
+
+  // Configure stream quality
+  rpc SetStreamConfig (StreamConfig) returns (StreamStatus);
+
+  // Get current stream status
+  rpc GetStreamStatus (Empty) returns (StreamStatus);
+}
+
+service ControlService {
+  // Bidirectional stream: Windows sends events, Android acks
+  rpc ControlStream (stream ControlEvent) returns (stream ControlAck);
+}
+
+service FileTransferService {
+  // Android or Windows sends file to other side
+  rpc UploadFile (stream FileChunk) returns (FileTransferResult);
+
+  // Request file from other side
+  rpc DownloadFile (FileRequest) returns (stream FileChunk);
+
+  // Check transfer status for resume
+  rpc QueryTransferStatus (TransferStatusRequest) returns (TransferStatusResponse);
+}
+
+service SystemService {
+  // Keep connection alive
+  rpc Heartbeat (stream HeartbeatPing) returns (stream HeartbeatPong);
+}
